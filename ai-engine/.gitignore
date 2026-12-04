@@ -1,6 +1,9 @@
-.venv/
-.env
-__pycache__/
-*.pyc
-data/
-models/
+# Local catalog data, generated exports, and model weights
+/data/
+/models/
+/output/
+/.cache/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
