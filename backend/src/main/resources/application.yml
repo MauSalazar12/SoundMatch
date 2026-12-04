@@ -6,7 +6,7 @@ spring:
       max-file-size: ${MAX_UPLOAD_BYTES:20971520}B
       max-request-size: ${MAX_REQUEST_BYTES:21037056}B
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${SERVER_PORT:8081}
   error:
     include-message: never
     include-stacktrace: never

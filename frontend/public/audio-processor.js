@@ -1,67 +1,27 @@
-
 class SoundMatchProcessor extends AudioWorkletProcessor {
   constructor() {
-    super();
-
-    this.buffers = [];
-    this.samplesAvailable = 0;
-
-    // Aproximadamente 100 ms de audio
-    this.chunkSize = Math.round(sampleRate * 0.1);
+    super()
+    this.chunkSize = Math.round(sampleRate * 0.1)
+    this.chunk = new Float32Array(this.chunkSize)
+    this.written = 0
   }
 
   process(inputs) {
-    const input = inputs[0];
+    const channels = inputs[0]
+    if (!channels?.length) return true
 
-    if (!input || input.length === 0) {
-      return true;
-    }
-
-    // Mezclar canales a mono
-    const length = input[0].length;
-    const mono = new Float32Array(length);
-
-    for (let channel = 0; channel < input.length; channel++) {
-      for (let i = 0; i < length; i++) {
-        mono[i] += input[channel][i] / input.length;
+    for (let frame = 0; frame < channels[0].length; frame++) {
+      let sum = 0
+      for (const channel of channels) sum += channel[frame]
+      this.chunk[this.written++] = Math.max(-1, Math.min(1, sum / channels.length))
+      if (this.written === this.chunkSize) {
+        this.port.postMessage(this.chunk, [this.chunk.buffer])
+        this.chunk = new Float32Array(this.chunkSize)
+        this.written = 0
       }
     }
-
-    this.buffers.push(mono);
-    this.samplesAvailable += mono.length;
-
-    while (this.samplesAvailable >= this.chunkSize) {
-      const output = new Float32Array(this.chunkSize);
-
-      let written = 0;
-
-      while (written < output.length) {
-        const current = this.buffers[0];
-        const count = Math.min(
-          current.length,
-          output.length - written
-        );
-
-        output.set(current.subarray(0, count), written);
-        written += count;
-
-        if (count === current.length) {
-          this.buffers.shift();
-        } else {
-          this.buffers[0] = current.subarray(count);
-        }
-      }
-
-      this.samplesAvailable -= output.length;
-
-      this.port.postMessage(output, [output.buffer]);
-    }
-
-    return true;
+    return true
   }
 }
 
-registerProcessor(
-  "soundmatch-processor",
-  SoundMatchProcessor
-);
+registerProcessor('soundmatch-processor', SoundMatchProcessor)

@@ -7,9 +7,13 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Frontend builds, caches, and local tooling
+/dist/
+/dist-ssr/
+/.vite/
+/.oxlintcache
+*.tsbuildinfo
+*.lcov
 *.local
 
 # Editor directories and files
